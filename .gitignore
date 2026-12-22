@@ -1,0 +1,11 @@
+# Generated lab artifacts (keys, certs, ciphertexts, signatures)
+output/
+*.pem
+*.key
+*.crt
+*.enc
+*.sig
+
+# Python
+__pycache__/
+*.pyc
