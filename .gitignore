@@ -3,8 +3,12 @@ output/
 *.pem
 *.key
 *.crt
+*.csr
+*.srl
 *.enc
 *.sig
+*.bin
+*.cnf
 
 # Python
 __pycache__/
