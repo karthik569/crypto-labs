@@ -1,6 +1,6 @@
 # Cryptography Hands-On Labs
 
-Twelve runnable labs using **Python 3.13** (stdlib only) and **OpenSSL 3.2** (PowerShell). No extra packages required.
+Twenty-four runnable labs using **Python 3.13** (stdlib only) and **OpenSSL 3.2** (PowerShell). No extra packages required.
 
 ## Run Everything
 ```powershell
@@ -22,5 +22,17 @@ Twelve runnable labs using **Python 3.13** (stdlib only) and **OpenSSL 3.2** (Po
 | 10 | `lab10_hkdf.py` | RFC 5869 HKDF-SHA256 domain-separated key derivation |
 | 11 | `lab11_x25519_openssl.ps1` | Real-world Curve25519 (X25519) key exchange via OpenSSL |
 | 12 | `lab12_ca_chain.ps1` | Mini Root CA, server CSR with SAN, signing & chain verification |
+| 13 | `lab13_totp_2fa.py` | RFC 6238 TOTP (6-digit 2FA codes, clock skew & expiry) |
+| 14 | `lab14_cbc_bitflip_attack.ps1` | AES-CBC IV bit-flipping attack vs. Encrypt-then-MAC |
+| 15 | `lab15_envelope_encryption.ps1` | KMS-style envelope encryption (DEK/KEK) & master key rotation |
+| 16 | `lab16_password_kdf_benchmark.py` | Cost benchmark: SHA-256 vs. PBKDF2 vs. `scrypt` |
+| 17 | `lab17_merkle_tree.py` | Binary Merkle tree (domain-separated) & `O(log n)` inclusion proofs |
+| 18 | `lab18_shamir_secret_sharing.py` | Shamir's Secret Sharing (`3-of-5`) via Lagrange interpolation |
+| 19 | `lab19_commit_reveal.py` | SHA-256 commit-reveal fair coin flip protocol |
+| 20 | `lab20_mtls_openssl.ps1` | Local Mutual TLS (mTLS) server requiring client certificates |
+| 21 | `lab21_zkp_schnorr.py` | Schnorr zero-knowledge proof & Fiat-Shamir non-interactive transform |
+| 22 | `lab22_sha256_length_extension.py` | Pure-Python SHA-256 length extension attack vs. HMAC |
+| 23 | `lab23_blind_signatures.py` | Chaum RSA blind signatures (signing without seeing the message) |
+| 24 | `lab24_pqc_lwe_preview.py` | Post-quantum toy preview: Learning With Errors (LWE) encryption |
 
 Generated keys, ciphertexts, signatures, and certificates are placed in `output/` (safe to delete anytime).
