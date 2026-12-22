@@ -1,6 +1,14 @@
 # Cryptography Hands-On Labs
 
-Twenty-four runnable labs using **Python 3.13** (stdlib only) and **OpenSSL 3.2** (PowerShell). No extra packages required.
+Twenty-four runnable labs using **Python 3.13** (stdlib only) and **OpenSSL 3.2** (PowerShell), plus **Manim animations** and an **interactive browser visualizer** (`docs/index.html`).
+
+## Animations & Interactive Visualizer
+- **Interactive Web App:** Open [`docs/index.html`](docs/index.html) in any browser (or enable **GitHub Pages** on `/docs`) to play with SHA-256 bit-flips, Diffie-Hellman sliders, CBC bit-flipping vs. HMAC, clickable Merkle proofs, and Shamir 3-of-5 curves.
+- **Manim Videos:** Source scenes live in [`visuals/manim_scenes.py`](visuals/manim_scenes.py); render to MP4 with `python -m manim -qm visuals/manim_scenes.py Sha256Avalanche` and convert to GIF with `python visuals/generate_gifs.py`.
+
+| SHA-256 Avalanche (Lab 1) | Diffie-Hellman (Lab 5) | Merkle Proof (Lab 17) |
+| --- | --- | --- |
+| ![SHA-256 Avalanche](visuals/renders/sha256_avalanche.gif) | ![Diffie-Hellman](visuals/renders/diffie_hellman.gif) | ![Merkle Proof](visuals/renders/merkle_proof.gif) |
 
 ## Run Everything
 ```powershell

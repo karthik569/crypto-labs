@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crypto Labs — Interactive Cryptography Visuals</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b33;
+      --panel-2: #182342;
+      --border: #28365f;
+      --text: #e6edf7;
+      --muted: #93a4c7;
+      --accent: #58c4dd;
+      --green: #3ddc97;
+      --red: #ff6b6b;
+      --amber: #ffd166;
+      --purple: #b388ff;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #131d3a 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+    }
+    header {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      letter-spacing: -0.02em;
+    }
+    h1 span { color: var(--accent); }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin: 4px 0 0; }
+    .tabs {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 8px 20px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.15s ease;
+    }
+    .tab:hover { color: var(--text); border-color: var(--accent); }
+    .tab.active {
+      background: rgba(88, 196, 221, 0.16);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 1120px;
+      margin: 16px auto 48px;
+      padding: 0 20px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: none;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .card.active { display: block; }
+    .card h2 { margin: 0 0 6px; font-size: 1.25rem; }
+    .desc { color: var(--muted); margin: 0 0 18px; font-size: 0.94rem; line-height: 1.45; }
+    .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 16px; }
+    .col { flex: 1 1 280px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input[type="text"], input[type="range"] {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.92rem;
+    }
+    input[type="range"] { padding: 4px 0; border: none; background: transparent; accent-color: var(--accent); }
+    button.btn {
+      background: var(--accent);
+      color: #08121f;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: transform 0.1s ease, opacity 0.15s;
+    }
+    button.btn:hover { opacity: 0.92; }
+    button.btn:active { transform: scale(0.98); }
+    button.btn.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.btn.danger { background: var(--red); color: #160707; }
+    button.btn.ok { background: var(--green); color: #051b11; }
+    .mono { font-family: var(--mono); word-break: break-all; font-size: 0.82rem; }
+    .stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .bit-grid {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 4px;
+      max-width: 480px;
+      margin: 10px auto 0;
+    }
+    .bit {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      background: #1b2848;
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+    .bit.on { background: #36508a; }
+    .bit.flipped {
+      background: var(--amber);
+      box-shadow: 0 0 8px rgba(255, 209, 102, 0.7);
+      transform: scale(1.06);
+    }
+    .dh-stage {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      gap: 14px;
+      align-items: stretch;
+      margin-top: 10px;
+    }
+    @media (max-width: 760px) { .dh-stage { grid-template-columns: 1fr; } }
+    .actor {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .actor h3 { margin: 0 0 8px; font-size: 1rem; }
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-weight: 700;
+      margin: 6px 0;
+      font-size: 0.92rem;
+    }
+    .blocks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 14px 0;
+    }
+    @media (max-width: 720px) { .blocks { grid-template-columns: 1fr; } }
+    .block-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .block-box h4 { margin: 0 0 8px; font-size: 0.85rem; color: var(--muted); }
+    .byte-row { display: flex; flex-wrap: wrap; gap: 4px; font-family: var(--mono); font-size: 0.78rem; }
+    .byte {
+      padding: 4px 5px;
+      border-radius: 4px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .byte.hi {
+      background: rgba(255, 107, 107, 0.22);
+      border-color: var(--red);
+      color: #ffd5d5;
+      font-weight: 700;
+    }
+    .byte.ok {
+      background: rgba(61, 220, 151, 0.2);
+      border-color: var(--green);
+      color: #ccffea;
+    }
+    svg.diagram {
+      width: 100%;
+      height: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: block;
+    }
+    .leaf-btn { cursor: pointer; }
+    footer {
+      max-width: 1120px;
+      margin: 0 auto 30px;
+      padding: 0 20px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1><span>Crypto</span> Labs — Interactive Visuals</h1>
+      <p class="subtitle">Zero-dependency browser animations powered by Web Crypto &amp; SVG</p>
+    </div>
+    <a href="https://github.com/karthik569/crypto-labs" target="_blank" rel="noopener">github.com/karthik569/crypto-labs &rarr;</a>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="sha">1. SHA-256 Avalanche</button>
+    <button class="tab" data-tab="dh">2. Diffie-Hellman</button>
+    <button class="tab" data-tab="cbc">3. CBC Bit-Flip vs HMAC</button>
+    <button class="tab" data-tab="merkle">4. Merkle Tree Proof</button>
+    <button class="tab" data-tab="shamir">5. Shamir 3-of-5</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: SHA-256 -->
+    <section class="card active" id="tab-sha">
+      <h2>SHA-256 Avalanche Effect (Lab 1)</h2>
+      <p class="desc">Change even <strong>1 character</strong> below. Yellow cells show every bit out of 256 that flipped — ideally ~50% (128 bits).</p>
+      <div class="row">
+        <div class="col">
+          <label for="sha-a">Message A</label>
+          <input id="sha-a" type="text" value="Attack at dawn" />
+        </div>
+        <div class="col">
+          <label for="sha-b">Message B</label>
+          <input id="sha-b" type="text" value="Attack at dawN" />
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" id="sha-flip">Toggle Last Letter Case</button>
+        <span class="stat" id="sha-stat">Bits flipped: — / 256</span>
+      </div>
+      <div class="row" style="align-items:flex-start;">
+        <div class="col">
+          <label>Hash A (hex)</label>
+          <div class="mono" id="sha-ha" style="color:var(--accent)"></div>
+          <label style="margin-top:12px;">Hash B (hex)</label>
+          <div class="mono" id="sha-hb" style="color:var(--amber)"></div>
+        </div>
+        <div class="col" style="text-align:center;">
+          <label>256-Bit Diff Grid (yellow = bit flipped)</label>
+          <div class="bit-grid" id="sha-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Diffie-Hellman -->
+    <section class="card" id="tab-dh">
+      <h2>Diffie-Hellman Key Exchange (Lab 5)</h2>
+      <p class="desc">Alice and Bob agree on the exact same secret over a public channel. Move the sliders to change their private secrets <code>a</code> and <code>b</code>.</p>
+      <div class="row">
+        <div class="col">
+          <label>Alice secret <code>a</code> = <strong id="dh-a-val">6</strong></label>
+          <input id="dh-a" type="range" min="1" max="21" value="6" />
+        </div>
+        <div class="col">
+          <label>Bob secret <code>b</code> = <strong id="dh-b-val">15</strong></label>
+          <input id="dh-b" type="range" min="1" max="21" value="15" />
+        </div>
+        <button class="btn" id="dh-rand">Randomize</button>
+      </div>
+      <div class="dh-stage">
+        <div class="actor" style="border-color:rgba(88,196,221,0.5)">
+          <h3 style="color:var(--accent)">Alice (keeps <code>a</code> secret)</h3>
+          <div class="mono">Public params: p=23, g=5</div>
+          <div class="badge" style="background:rgba(88,196,221,0.18);color:var(--accent)" id="dh-alice-pub">A = 5^6 mod 23 = 8</div>
+          <div class="mono" style="margin-top:8px;color:var(--muted)">Computes B^a mod p</div>
+          <div class="badge" style="background:rgba(61,220,151,0.2);color:var(--green)" id="dh-alice-sec">Shared: 2</div>
+        </div>
+        <div class="actor" style="border-style:dashed">
+          <h3 style="color:var(--amber)">Public Channel (Eve sees everything)</h3>
+          <div class="mono" id="dh-eve">p = 23, g = 5<br>A = 8 &rarr;<br>&larr; B = 19</div>
+          <div class="badge" style="margin-top:12px;background:rgba(255,107,107,0.18);color:var(--red)">Eve cannot easily solve g^a mod p</div>
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:6px">Real protocols use 2048-bit primes or X25519 (Lab 11) + signatures (Lab 6).</div>
+        </div>
+        <div class="actor" style="border-color:rgba(179,136,255,0.5)">
+          <h3 style="color:var(--purple)">Bob (keeps <code>b</code> secret)</h3>
+          <div class="mono">Public params: p=23, g=5</div>
+          <div class="badge" style="background:rgba(179,136,255,0.18);color:var(--purple)" id="dh-bob-pub">B = 5^15 mod 23 = 19</div>
+          <div class="mono" style="margin-top:8px;color:var(--muted)">Computes A^b mod p</div>
+          <div class="badge" style="background:rgba(61,220,151,0.2);color:var(--green)" id="dh-bob-sec">Shared: 2</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CBC Bit-Flip -->
+    <section class="card" id="tab-cbc">
+      <h2>CBC Bit-Flipping Attack vs. Encrypt-then-MAC (Lab 14)</h2>
+      <p class="desc">In CBC mode, decryption computes <code>P[0] = Dec(C[0]) XOR IV</code>. An attacker can flip bytes in the IV to rewrite <code>user</code> &rarr; <code>admn</code> with <strong>no key</strong>. Adding HMAC-SHA256 stops the attack before decryption.</p>
+      <div class="row">
+        <button class="btn danger" id="cbc-flip">Flip IV Bytes (Attack)</button>
+        <button class="btn secondary" id="cbc-hmac">Toggle Encrypt-then-MAC: OFF</button>
+        <span class="stat" id="cbc-status">Status: Unmodified</span>
+      </div>
+      <div class="blocks">
+        <div class="block-box">
+          <h4>IV (sent in plaintext with ciphertext)</h4>
+          <div class="byte-row" id="cbc-iv"></div>
+        </div>
+        <div class="block-box">
+          <h4>XOR Mask (b"user" &oplus; b"admn")</h4>
+          <div class="byte-row" id="cbc-mask"></div>
+        </div>
+        <div class="block-box">
+          <h4>Decrypted Plaintext Block</h4>
+          <div class="byte-row" id="cbc-plain"></div>
+          <div class="mono" id="cbc-text" style="margin-top:10px;font-size:0.95rem;font-weight:700"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Merkle Tree -->
+    <section class="card" id="tab-merkle">
+      <h2>Merkle Tree &amp; O(log n) Inclusion Proof (Lab 17)</h2>
+      <p class="desc">Click any leaf (<code>tx0</code>–<code>tx7</code>) to highlight its <strong>3 sibling proof hashes</strong> up to the root. Then tamper with that leaf to watch the mismatch cascade upward.</p>
+      <div class="row">
+        <button class="btn danger" id="mk-tamper">Tamper Selected Leaf</button>
+        <button class="btn secondary" id="mk-reset">Reset All Leaves</button>
+        <span class="stat" id="mk-stat">Selected: tx5</span>
+      </div>
+      <svg class="diagram" id="mk-svg" viewBox="0 0 920 340"></svg>
+      <div class="mono" id="mk-info" style="margin-top:10px;color:var(--muted)"></div>
+    </section>
+
+    <!-- TAB 5: Shamir -->
+    <section class="card" id="tab-shamir">
+      <h2>Shamir's Secret Sharing: 3-of-5 (Lab 18)</h2>
+      <p class="desc">Toggle shares below. With <strong>3 or more shares</strong>, a unique parabola locks onto the secret at <code>x = 0</code>. With <strong>only 2 shares</strong>, infinitely many parabolas fit — revealing zero information.</p>
+      <div class="row" id="sh-toggles"></div>
+      <div class="row">
+        <span class="stat" id="sh-stat">Active shares: 3 / 5</span>
+      </div>
+      <svg class="diagram" id="sh-svg" viewBox="0 0 840 340"></svg>
+    </section>
+  </main>
+
+  <footer>
+    <span>Built for <strong>karthik569/crypto-labs</strong></span>
+    <span>Tip: enable GitHub Pages on <code>/docs</code> to share this interactively.</span>
+  </footer>
+
+  <script>
+    // --- Tabs ---
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // --- Helpers ---
+    async function sha256Bytes(bytes) {
+      const buf = await crypto.subtle.digest('SHA-256', bytes);
+      return new Uint8Array(buf);
+    }
+    function toHex(bytes) {
+      return [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function modPow(base, exp, mod) {
+      let res = 1;
+      base %= mod;
+      while (exp > 0) {
+        if (exp & 1) res = (res * base) % mod;
+        base = (base * base) % mod;
+        exp >>= 1;
+      }
+      return res;
+    }
+
+    // --- Tab 1: SHA-256 Avalanche ---
+    const shaGrid = document.getElementById('sha-grid');
+    const bitCells = [];
+    for (let i = 0; i < 256; i++) {
+      const d = document.createElement('div');
+      d.className = 'bit';
+      shaGrid.appendChild(d);
+      bitCells.push(d);
+    }
+    async function updateSha() {
+      const enc = new TextEncoder();
+      const hA = await sha256Bytes(enc.encode(document.getElementById('sha-a').value));
+      const hB = await sha256Bytes(enc.encode(document.getElementById('sha-b').value));
+      document.getElementById('sha-ha').textContent = toHex(hA);
+      document.getElementById('sha-hb').textContent = toHex(hB);
+      let flipped = 0;
+      for (let byte = 0; byte < 32; byte++) {
+        for (let b = 0; b < 8; b++) {
+          const idx = byte * 8 + b;
+          const bitA = (hA[byte] >> (7 - b)) & 1;
+          const bitB = (hB[byte] >> (7 - b)) & 1;
+          const cell = bitCells[idx];
+          cell.className = 'bit' + (bitB ? ' on' : '') + (bitA !== bitB ? ' flipped' : '');
+          if (bitA !== bitB) flipped++;
+        }
+      }
+      document.getElementById('sha-stat').textContent =
+        `Bits flipped: ${flipped} / 256 (${(flipped / 2.56).toFixed(1)}%)`;
+    }
+    document.getElementById('sha-a').addEventListener('input', updateSha);
+    document.getElementById('sha-b').addEventListener('input', updateSha);
+    document.getElementById('sha-flip').addEventListener('click', () => {
+      const el = document.getElementById('sha-b');
+      const v = el.value;
+      if (!v) return;
+      const last = v[v.length - 1];
+      const toggled = last === last.toUpperCase() ? last.toLowerCase() : last.toUpperCase();
+      el.value = v.slice(0, -1) + toggled;
+      updateSha();
+    });
+    updateSha();
+
+    // --- Tab 2: Diffie-Hellman ---
+    function updateDh() {
+      const p = 23, g = 5;
+      const a = Number(document.getElementById('dh-a').value);
+      const b = Number(document.getElementById('dh-b').value);
+      const A = modPow(g, a, p);
+      const B = modPow(g, b, p);
+      const sA = modPow(B, a, p);
+      const sB = modPow(A, b, p);
+      document.getElementById('dh-a-val').textContent = a;
+      document.getElementById('dh-b-val').textContent = b;
+      document.getElementById('dh-alice-pub').textContent = `A = 5^${a} mod 23 = ${A}`;
+      document.getElementById('dh-bob-pub').textContent = `B = 5^${b} mod 23 = ${B}`;
+      document.getElementById('dh-alice-sec').textContent = `Shared: ${sA}`;
+      document.getElementById('dh-bob-sec').textContent = `Shared: ${sB}`;
+      document.getElementById('dh-eve').innerHTML = `p = 23, g = 5<br>A = ${A} &rarr;<br>&larr; B = ${B}`;
+    }
+    document.getElementById('dh-a').addEventListener('input', updateDh);
+    document.getElementById('dh-b').addEventListener('input', updateDh);
+    document.getElementById('dh-rand').addEventListener('click', () => {
+      document.getElementById('dh-a').value = 1 + Math.floor(Math.random() * 21);
+      document.getElementById('dh-b').value = 1 + Math.floor(Math.random() * 21);
+      updateDh();
+    });
+    updateDh();
+
+    // --- Tab 3: CBC Bit-Flip ---
+    const baseIv = [0x61,0xb7,0x0f,0xb6,0x3c,0x7d,0x55,0x59,0x63,0x6a,0x73,0x3a,0x88,0x55,0x9c,0xc6];
+    const basePlain = [...'role=user;ok=yes'].map(c => c.charCodeAt(0));
+    const targetWord = [...'admn'].map(c => c.charCodeAt(0));
+    const origWord = [...'user'].map(c => c.charCodeAt(0));
+    let cbcFlipped = false, cbcHmac = false;
+
+    function renderCbc() {
+      const ivEl = document.getElementById('cbc-iv');
+      const maskEl = document.getElementById('cbc-mask');
+      const plainEl = document.getElementById('cbc-plain');
+      ivEl.innerHTML = maskEl.innerHTML = plainEl.innerHTML = '';
+
+      const outChars = [];
+      for (let i = 0; i < 16; i++) {
+        const isPos = i >= 5 && i < 9;
+        const m = isPos ? (origWord[i - 5] ^ targetWord[i - 5]) : 0;
+        const applied = (cbcFlipped && isPos) ? m : 0;
+        const ivVal = baseIv[i] ^ applied;
+        const pVal = basePlain[i] ^ applied;
+        outChars.push(String.fromCharCode(pVal));
+
+        ivEl.innerHTML += `<span class="byte ${applied ? 'hi' : ''}">${ivVal.toString(16).padStart(2,'0')}</span>`;
+        maskEl.innerHTML += `<span class="byte ${isPos ? 'hi' : ''}">${m.toString(16).padStart(2,'0')}</span>`;
+        plainEl.innerHTML += `<span class="byte ${applied ? 'hi' : (isPos && !cbcFlipped ? 'ok' : '')}">${String.fromCharCode(pVal)}</span>`;
+      }
+      const txtEl = document.getElementById('cbc-text');
+      const statusEl = document.getElementById('cbc-status');
+      document.getElementById('cbc-hmac').textContent = `Toggle Encrypt-then-MAC: ${cbcHmac ? 'ON' : 'OFF'}`;
+      if (cbcFlipped && cbcHmac) {
+        txtEl.style.color = 'var(--green)';
+        txtEl.textContent = 'BLOCKED BEFORE DECRYPTION (HMAC mismatch)';
+        statusEl.textContent = 'Status: Tampering Caught!';
+      } else if (cbcFlipped) {
+        txtEl.style.color = 'var(--red)';
+        txtEl.textContent = outChars.join('') + '  (silently forged!)';
+        statusEl.textContent = 'Status: Compromised!';
+      } else {
+        txtEl.style.color = 'var(--green)';
+        txtEl.textContent = outChars.join('');
+        statusEl.textContent = 'Status: Valid';
+      }
+    }
+    document.getElementById('cbc-flip').addEventListener('click', () => {
+      cbcFlipped = !cbcFlipped;
+      document.getElementById('cbc-flip').textContent = cbcFlipped ? 'Restore Original IV' : 'Flip IV Bytes (Attack)';
+      renderCbc();
+    });
+    document.getElementById('cbc-hmac').addEventListener('click', () => {
+      cbcHmac = !cbcHmac;
+      renderCbc();
+    });
+    renderCbc();
+
+    // --- Tab 4: Merkle Tree ---
+    let mkSelected = 5;
+    let mkTampered = false;
+    const mkLabels = ['tx0','tx1','tx2','tx3','tx4','tx5','tx6','tx7'];
+
+    async function hashLeaf(str) {
+      const data = new TextEncoder().encode('\x00' + str);
+      return toHex(await sha256Bytes(data));
+    }
+    async function hashNode(l, r) {
+      const data = new TextEncoder().encode('\x01' + l + r);
+      return toHex(await sha256Bytes(data));
+    }
+    async function buildTree(tamperIdx) {
+      const leaves = await Promise.all(mkLabels.map((lbl, i) =>
+        hashLeaf(i === tamperIdx ? lbl + ':TAMPERED' : lbl + ':ok')
+      ));
+      const levels = [leaves];
+      while (levels[levels.length - 1].length > 1) {
+        const cur = levels[levels.length - 1];
+        const nxt = [];
+        for (let i = 0; i < cur.length; i += 2) nxt.push(await hashNode(cur[i], cur[i + 1]));
+        levels.push(nxt);
+      }
+      return levels;
+    }
+    async function renderMerkle() {
+      const orig = await buildTree(-1);
+      const cur = await buildTree(mkTampered ? mkSelected : -1);
+      const rootOrig = orig[3][0], rootCur = cur[3][0];
+
+      // Proof sibling positions
+      const siblings = new Set();
+      const path = new Set();
+      let idx = mkSelected;
+      for (let lvl = 0; lvl < 3; lvl++) {
+        path.add(`${lvl}:${idx}`);
+        siblings.add(`${lvl}:${idx ^ 1}`);
+        idx >>= 1;
+      }
+      path.add('3:0');
+
+      const svg = document.getElementById('mk-svg');
+      const coords = [];
+      for (let lvl = 0; lvl < 4; lvl++) {
+        const count = 8 >> lvl;
+        const y = 290 - lvl * 80;
+        const row = [];
+        for (let i = 0; i < count; i++) {
+          const x = (i + 0.5) * (920 / count);
+          row.push([x, y]);
+        }
+        coords.push(row);
+      }
+
+      let out = '';
+      // Edges
+      for (let lvl = 0; lvl < 3; lvl++) {
+        for (let i = 0; i < coords[lvl].length; i++) {
+          const [x1, y1] = coords[lvl][i];
+          const [x2, y2] = coords[lvl + 1][i >> 1];
+          const onPath = path.has(`${lvl}:${i}`);
+          const color = onPath ? (mkTampered ? '#ff6b6b' : '#58c4dd') : '#28365f';
+          out += `<line x1="${x1}" y1="${y1-18}" x2="${x2}" y2="${y2+18}" stroke="${color}" stroke-width="${onPath ? 3 : 1.5}" />`;
+        }
+      }
+      // Nodes
+      for (let lvl = 0; lvl < 4; lvl++) {
+        for (let i = 0; i < coords[lvl].length; i++) {
+          const [x, y] = coords[lvl][i];
+          const key = `${lvl}:${i}`;
+          const isPath = path.has(key);
+          const isSib = siblings.has(key);
+          let fill = '#182342', stroke = '#28365f';
+          if (isPath) {
+            fill = mkTampered ? 'rgba(255,107,107,0.22)' : 'rgba(88,196,221,0.22)';
+            stroke = mkTampered ? '#ff6b6b' : '#58c4dd';
+          } else if (isSib) {
+            fill = 'rgba(255,209,102,0.18)';
+            stroke = '#ffd166';
+          }
+          const h = cur[lvl][i].slice(0, 8);
+          const label = lvl === 0 ? mkLabels[i] : (lvl === 3 ? 'ROOT' : `H${lvl}.${i}`);
+          const clickable = lvl === 0 ? `class="leaf-btn" onclick="selectLeaf(${i})"` : '';
+          out += `<g ${clickable}>
+            <rect x="${x-48}" y="${y-20}" width="96" height="40" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="2" />
+            <text x="${x}" y="${y-3}" text-anchor="middle" fill="#e6edf7" font-size="11" font-weight="700" font-family="system-ui">${label}</text>
+            <text x="${x}" y="${y+12}" text-anchor="middle" fill="#93a4c7" font-size="10" font-family="monospace">${h}</text>
+          </g>`;
+        }
+      }
+      svg.innerHTML = out;
+      document.getElementById('mk-stat').textContent =
+        mkTampered ? `Selected: ${mkLabels[mkSelected]} (TAMPERED — root mismatch!)` : `Selected: ${mkLabels[mkSelected]} (proof = 3 siblings)`;
+      document.getElementById('mk-info').textContent =
+        `Expected root: ${rootOrig.slice(0, 24)}... | Computed root: ${rootCur.slice(0, 24)}... | Match: ${rootOrig === rootCur}`;
+    }
+    window.selectLeaf = (i) => { mkSelected = i; mkTampered = false; renderMerkle(); };
+    document.getElementById('mk-tamper').addEventListener('click', () => { mkTampered = true; renderMerkle(); });
+    document.getElementById('mk-reset').addEventListener('click', () => { mkTampered = false; renderMerkle(); });
+    renderMerkle();
+
+    // --- Tab 5: Shamir 3-of-5 ---
+    // True parabola: f(x) = 42 - 11x + 3.2x^2  (secret at x=0 is 42)
+    const f = x => 42 - 11 * x + 3.2 * x * x;
+    const shares = [1, 2, 3, 4, 5].map(x => ({ x, y: f(x) }));
+    const activeShares = new Set([1, 3, 5]);
+
+    const shToggles = document.getElementById('sh-toggles');
+    shares.forEach(s => {
+      const b = document.createElement('button');
+      b.className = 'btn';
+      b.textContent = `Share ${s.x}`;
+      b.onclick = () => {
+        if (activeShares.has(s.x)) activeShares.delete(s.x);
+        else activeShares.add(s.x);
+        renderShamir();
+      };
+      shToggles.appendChild(b);
+    });
+
+    function polyPath(fn, x0, x1, toX, toY) {
+      let d = '';
+      for (let i = 0; i <= 80; i++) {
+        const x = x0 + (x1 - x0) * (i / 80);
+        d += (i === 0 ? 'M' : 'L') + `${toX(x).toFixed(1)},${toY(fn(x)).toFixed(1)} `;
+      }
+      return d;
+    }
+
+    function renderShamir() {
+      const btns = shToggles.querySelectorAll('button');
+      shares.forEach((s, i) => {
+        btns[i].className = activeShares.has(s.x) ? 'btn ok' : 'btn secondary';
+      });
+      const count = activeShares.size;
+      const toX = x => 90 + x * 125;
+      const toY = y => 290 - y * 3.1;
+
+      let out = '';
+      // Axes
+      out += `<line x1="90" y1="20" x2="90" y2="305" stroke="#28365f" stroke-width="2" />`;
+      out += `<line x1="60" y1="290" x2="790" y2="290" stroke="#28365f" stroke-width="2" />`;
+      out += `<text x="90" y="325" text-anchor="middle" fill="#93a4c7" font-size="11" font-family="monospace">x = 0 (secret)</text>`;
+      for (let x = 1; x <= 5; x++) {
+        out += `<text x="${toX(x)}" y="325" text-anchor="middle" fill="#93a4c7" font-size="11" font-family="monospace">x=${x}</text>`;
+      }
+
+      if (count >= 3) {
+        out += `<path d="${polyPath(f, 0, 5.2, toX, toY)}" fill="none" stroke="#3ddc97" stroke-width="3" />`;
+        out += `<circle cx="${toX(0)}" cy="${toY(42)}" r="8" fill="#3ddc97" />`;
+        out += `<text x="${toX(0)+14}" y="${toY(42)+4}" fill="#3ddc97" font-size="13" font-weight="700" font-family="monospace">Secret = 42 (LOCKED)</text>`;
+      } else if (count === 2) {
+        const [p1, p2] = shares.filter(s => activeShares.has(s.x));
+        // Show 3 different parabolas passing through the exact same 2 points!
+        [-4, 0, 5.5].forEach((a, idx) => {
+          const b = (p2.y - p1.y - a * (p2.x ** 2 - p1.x ** 2)) / (p2.x - p1.x);
+          const c = p1.y - a * p1.x ** 2 - b * p1.x;
+          const g = x => a * x * x + b * x + c;
+          const col = ['#ff6b6b', '#ffd166', '#b388ff'][idx];
+          out += `<path d="${polyPath(g, 0, 5.2, toX, toY)}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="6 5" opacity="0.85" />`;
+          out += `<circle cx="${toX(0)}" cy="${toY(c)}" r="5" fill="${col}" />`;
+        });
+        out += `<text x="115" y="42" fill="#ffd166" font-size="13" font-weight="700" font-family="system-ui">Ambiguous! Infinitely many curves fit 2 points (secret could be anything).</text>`;
+      } else {
+        out += `<text x="115" y="42" fill="#93a4c7" font-size="13" font-family="system-ui">Select at least 2 shares to see ambiguity, or 3+ shares to lock onto the secret.</text>`;
+      }
+
+      // Draw share dots
+      shares.forEach(s => {
+        const on = activeShares.has(s.x);
+        out += `<circle cx="${toX(s.x)}" cy="${toY(s.y)}" r="${on ? 8 : 5}" fill="${on ? '#58c4dd' : '#28365f'}" stroke="#0b1020" stroke-width="2" />`;
+      });
+
+      document.getElementById('sh-svg').innerHTML = out;
+      document.getElementById('sh-stat').textContent =
+        count >= 3 ? `Active shares: ${count} / 5 — Secret recovered (42)!` : `Active shares: ${count} / 5 — Zero information leaked!`;
+    }
+    renderShamir();
+  </script>
+</body>
+</html>

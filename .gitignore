@@ -13,3 +13,6 @@ output/
 # Python
 __pycache__/
 *.pyc
+
+# Manim intermediate render cache (final GIFs live in visuals/renders/)
+media/
